@@ -30,7 +30,7 @@ import type {
   ProviderTool,
 } from '../types/runnables'
 
-import { abandonedAttemptEnd } from '../context/build'
+import { abandonedAttemptEnd, sentAtTier } from '../context/build'
 import { CALL_ID_PREFIX, FLEX_BUDGET_PASSED } from '../core/constants'
 import { withStreamRetry } from '../core/retry'
 import { DecisionsUnavailableError, ModelResponseFailedError } from '../errors/types'
@@ -428,15 +428,19 @@ export class OpenAIAdapter implements ModelAdapter {
       }
     }
 
-    return yield* withStreamRetry(createStream, {
-      config: {
-        ...retryConfig,
-        retryableErrors: (error) => !emitted && (retryConfig.retryableErrors?.(error) ?? true),
-      },
-      signal,
-      onRetry: ({ error, durationMs }) =>
-        abandonedAttemptEnd({ ctx, error, durationMs, serviceTier }),
-    })
+    try {
+      return yield* withStreamRetry(createStream, {
+        config: {
+          ...retryConfig,
+          retryableErrors: (error) => !emitted && (retryConfig.retryableErrors?.(error) ?? true),
+        },
+        signal,
+        onRetry: ({ error, durationMs }) =>
+          abandonedAttemptEnd({ ctx, error, durationMs, serviceTier }),
+      })
+    } catch (error) {
+      throw sentAtTier(error, serviceTier)
+    }
   }
 }
 

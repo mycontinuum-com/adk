@@ -143,9 +143,24 @@ function estimatedInputOf(ctx: RenderContext): NonNullable<ModelStartEvent['esti
   }
 }
 
+/** A global symbol, so the adapter and core agree on it when published as separate bundles. */
+const SENT_AT = Symbol.for('animahealth.adk.sentAtTier')
+
+/**
+ * Marks an error a request failed with as sent at `serviceTier`, so `spentByFailedAttempt` prices
+ * it at that tier wherever the error is caught. Returns the error.
+ */
+export function sentAtTier<E>(error: E, serviceTier: string | undefined): E {
+  if (serviceTier && typeof error === 'object' && error !== null) {
+    Object.defineProperty(error, SENT_AT, { value: serviceTier, configurable: true })
+  }
+  return error
+}
+
 /**
  * What a failed model request spent: nothing when `failedWithoutSpending`, otherwise `cutOffUsage`
- * at the tier the request was sent at, so a cut-off flex request is priced at flex rates.
+ * at the tier the request was sent at (`serviceTier`, else the tier `sentAtTier` marked the error
+ * with), so a cut-off flex request is priced at flex rates.
  */
 export function spentByFailedAttempt({
   error,
@@ -156,7 +171,11 @@ export function spentByFailedAttempt({
   start: Pick<ModelStartEvent, 'estimatedInput'> | undefined
   serviceTier?: string
 }): ModelUsage | undefined {
-  if (!failedWithoutSpending(error)) return cutOffUsage(start, serviceTier)
+  if (!failedWithoutSpending(error)) {
+    const sent =
+      typeof error === 'object' && error !== null ? Reflect.get(error, SENT_AT) : undefined
+    return cutOffUsage(start, serviceTier ?? sent)
+  }
   const model = start?.estimatedInput
   return {
     ...(model?.provider && { provider: model.provider }),

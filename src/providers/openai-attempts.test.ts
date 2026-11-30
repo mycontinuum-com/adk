@@ -183,6 +183,9 @@ const ANSWERED_LINE = {
   finishReason: 'stop',
 }
 
+/** An answer served at the flex tier is priced at half the standard rate. */
+const ANSWERED_FLEX_LINE = { ...ANSWERED_LINE, serviceTier: 'flex', costUsd: 0.075 }
+
 test(
   'a request answered with an error status, retried by the adapter, writes a line that spent nothing',
   { meta: { fixture: 'agent-kit.failed-attempt-line' } },
@@ -235,10 +238,50 @@ test(
     const { url, requests } = await serve([premature, answered])
     const { app, agent } = agentOn(url, { serviceTier: 'flex', retry: { maxAttempts: 2 } })
 
-    await app.run(agent, { input: 'Hello' })
+    const result = await app.run(agent, { input: 'Hello' })
 
     expect(requests()).toBe(2)
-    expect(written()[0]).toEqual(ESTIMATED_FLEX_LINE)
+    expect(written()).toEqual([ESTIMATED_FLEX_LINE, ANSWERED_FLEX_LINE])
+    expect(result.usage?.modelCalls).toBe(2)
+    expect(result.usage?.cost?.totalCost).toBeCloseTo(0.075 + 1.5e-7, 10)
+  },
+)
+
+/** A stream that emits some text, then ends without a terminal response. */
+const cutAfterOutput = stream([
+  created,
+  {
+    type: 'response.output_item.added',
+    output_index: 0,
+    item: { type: 'message', id: 'm', role: 'assistant', status: 'in_progress', content: [] },
+  },
+  {
+    type: 'response.content_part.added',
+    item_id: 'm',
+    output_index: 0,
+    content_index: 0,
+    part: { type: 'output_text', text: '', annotations: [] },
+  },
+  {
+    type: 'response.output_text.delta',
+    item_id: 'm',
+    output_index: 0,
+    content_index: 0,
+    delta: 'Hel',
+  },
+])
+
+test(
+  'a flex request cut off after output, with no tier to fall back to, is priced at flex rates',
+  { meta: { fixture: 'agent-kit.failed-attempt-line' } },
+  async () => {
+    const { url, requests } = await serve([cutAfterOutput])
+    const { app, agent } = agentOn(url, { serviceTier: 'flex', retry: { maxAttempts: 1 } })
+
+    await expect(Promise.resolve(app.run(agent, { input: 'Hello' }))).rejects.toThrow()
+
+    expect(requests()).toBe(1)
+    expect(written()).toEqual([ESTIMATED_FLEX_LINE])
   },
 )
 
