@@ -274,7 +274,8 @@ export function isPriceable<T extends Pick<PricedUsage, 'provider' | 'modelName'
  * Estimate a call's USD cost from its token counts.
  *
  * @returns `null` without a catalog, for an unpriceable call or unknown model, for a service tier
- *   the registry has no rates for, or when a billed token category has no published rate.
+ *   the registry has no rates for on a call that used tokens, or when a billed token category has
+ *   no published rate.
  */
 export function calculateCost(
   usage: PricedUsage,
@@ -322,8 +323,9 @@ export function calculateCost(
 
 /**
  * The rates a call is billed at: its service tier's, then the standard ones it does not list, each
- * replaced above the input size of the largest threshold the call passes. `undefined` for a tier
- * the registry has no rates for, which may cost more than the standard one.
+ * replaced above the input size of the largest threshold the call passes. `undefined` for a call
+ * that used tokens at a tier the registry has no rates for, which may cost more than the standard
+ * one.
  */
 function ratesFor(pricing: ModelPricing, usage: PricedUsage): TokenRates | undefined {
   const above = (table: RateTable) =>
@@ -331,7 +333,9 @@ function ratesFor(pricing: ModelPricing, usage: PricedUsage): TokenRates | undef
   const standard = { ...pricing, ...above(pricing) }
   if (usage.serviceTier === undefined) return standard
   const tier = pricing.serviceTiers.get(usage.serviceTier)
-  return tier && { ...standard, ...tier, ...above(tier) }
+  // A request that used no tokens, such as a refused one, costs nothing at any tier
+  if (!tier) return usage.inputTokens || usage.outputTokens ? undefined : standard
+  return { ...standard, ...tier, ...above(tier) }
 }
 
 /**

@@ -57,6 +57,11 @@ export class DecisionsUnavailableError extends Error {
 /** A provider's error code, such as `server_error`: a short identifier, never free text. */
 const PROVIDER_CODE = /^[a-z][a-z0-9_]{0,63}$/
 
+/** `code` when it has a provider error code's shape, so text built from a request never passes. */
+export function providerErrorCode(code: unknown): string | undefined {
+  return typeof code === 'string' && PROVIDER_CODE.test(code) ? code : undefined
+}
+
 /**
  * The provider ended a model response as failed. `code` is the provider's own code for the failure,
  * such as OpenAI's `server_error` or `rate_limit_exceeded`, when it gave one shaped as an
@@ -67,7 +72,7 @@ export class ModelResponseFailedError extends Error {
   readonly code: string | undefined
 
   constructor(provider: string, code?: unknown) {
-    const kept = typeof code === 'string' && PROVIDER_CODE.test(code) ? code : undefined
+    const kept = providerErrorCode(code)
     super(kept ? `${provider} response failed: ${kept}` : `${provider} response failed`)
     this.name = 'ModelResponseFailedError'
     this.provider = provider

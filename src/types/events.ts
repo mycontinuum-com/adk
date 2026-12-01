@@ -289,6 +289,12 @@ export interface ModelEndEvent extends EventBase {
   usage?: ModelUsage
   finishReason?: 'stop' | 'length' | 'tool_calls' | 'content_filter' | 'error'
   error?: string
+  /**
+   * On a request an adapter abandoned to retry or fall back: the provider's error code, such as
+   * `flex_unavailable`, `http_<status>` for an error status without one, or `flex_budget_passed`.
+   * Absent when the error carries neither, such as a reset connection.
+   */
+  errorCode?: string
 }
 
 /**

@@ -33,8 +33,8 @@ interface TokenCounts {
 
 /**
  * One paid provider call, in the shape secondary care's cost metrics read (`$.event`, `$.costUsd`,
- * `$.model`, `$.operation`). It carries counts and prices only: never a prompt, an output or an
- * error message.
+ * `$.model`, `$.operation`). It carries counts, prices and a failed request's error code only:
+ * never a prompt, an output or an error message.
  */
 type UsageLine = {
   ts: string
@@ -62,6 +62,8 @@ type RequestFields = TokenCounts & {
   serviceTier?: string
   usageBasis: 'reported' | 'estimated' | 'unknown'
   finishReason?: ModelEndEvent['finishReason']
+  /** A model end's `errorCode`. */
+  errorCode?: string
   /** A digest the caller gives to name the request, such as a cache key; never its text. */
   requestKey?: string
   durationMs: number
@@ -133,6 +135,7 @@ export function logModelUsage(event: ModelStartEvent | ModelEndEvent): void {
     invocationId: event.invocationId,
     usage: event.usage,
     finishReason: event.finishReason,
+    errorCode: event.errorCode,
     durationMs: event.durationMs,
   })
 }
@@ -148,6 +151,7 @@ export function logTokenUsage({
   invocationId,
   usage,
   finishReason,
+  errorCode,
   requestKey,
   durationMs,
 }: {
@@ -155,6 +159,7 @@ export function logTokenUsage({
   invocationId?: string
   usage: PricedUsage | undefined
   finishReason?: ModelEndEvent['finishReason']
+  errorCode?: string
   requestKey?: string
   durationMs: number
 }): void {
@@ -164,6 +169,7 @@ export function logTokenUsage({
     ...usageFields(usage),
     ...costOf(usage),
     ...(finishReason && { finishReason }),
+    ...(errorCode && { errorCode }),
     ...(requestKey && { requestKey }),
     durationMs,
   })
@@ -208,7 +214,7 @@ export function estimateTokens(characters: number): number {
 }
 
 type UsageFields = Pick<LineFields, 'provider' | 'model'> &
-  Omit<RequestFields, 'finishReason' | 'durationMs'>
+  Omit<RequestFields, 'finishReason' | 'errorCode' | 'durationMs'>
 
 /** The model and its token counts; a call without usage reads as zero tokens, `unknown`. */
 function usageFields(usage: PricedUsage | undefined): UsageFields {

@@ -41,7 +41,9 @@ openai.realtime('gpt-4o-realtime', { voice: 'alloy' })
 `serviceTier: 'flex'` asks for OpenAI flex processing, which costs half the standard price, runs
 slower and is sometimes unavailable. When a flex request fails before any output streams, the
 adapter sends the same request again at the default tier on the same endpoint. Azure endpoints have
-no flex tier and get the default request.
+no flex tier and get the default request. With no capacity, OpenAI answers a streamed flex request with HTTP 200
+and then a `flex_unavailable` error in the stream; the ADK records that attempt as having spent nothing. An
+abandoned attempt's `model_end` and usage line name why in `errorCode`.
 
 OpenAI endpoint auth is resolved in this order: Azure, OpenAI EU, standard OpenAI.
 
@@ -306,8 +308,9 @@ tier's rates, long-context ones included: the registry's rates with the tier's s
 `input_cost_per_token_flex`, `_priority` or `_ultrafast`. The OpenAI adapter takes the tier from the
 response's `service_tier`, which can differ from the one requested (`gpt-6-luna` answers a priority
 request with `fast`), and from the request when the response does not say; `default` and `auto`
-are the standard tier. A tier the registry has no rates for leaves the call unpriced
-(`costBasis: 'unavailable'`), since it may cost more than the standard one. A call to a regional host, such as `eu.api.openai.com`, adds the
+are the standard tier. A tier the registry has no rates for leaves a call that used tokens unpriced
+(`costBasis: 'unavailable'`), since it may cost more than the standard one; a call with no tokens
+costs nothing at any tier. A call to a regional host, such as `eu.api.openai.com`, adds the
 registry's `regional_processing_uplift_multiplier_<region>`, and a call to a Vertex location other
 than `global` adds its `regional_endpoint_uplift_multiplier` (`usage.endpointRegion`).
 
@@ -364,7 +367,8 @@ place of token counts. A line holds no prompt, output or error text.
 
 A request that failed, that an adapter retried or sent to another tier or endpoint, a decision's
 included, or that an abort, a timeout or the step limit cut off writes its own line: zero tokens
-when the provider answered with an HTTP error status or a retry was aborted before it was sent,
+when the provider answered with an HTTP error status, OpenAI refused a flex request for lack of
+capacity (`flex_unavailable`) or a retry was aborted before it was sent,
 else the input estimated at the call's start (`usageBasis: "estimated"`). A retry a provider SDK
 makes inside one request is part of that request's line, and a SageMaker embedding endpoint, billed
 by instance time, writes none. A provider called without the ADK, such as over raw HTTP, writes a

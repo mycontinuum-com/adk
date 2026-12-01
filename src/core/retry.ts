@@ -58,12 +58,26 @@ function isRequestNotSent(error: unknown): boolean {
 
 /**
  * Whether a failed request spent nothing: the provider answered it with an HTTP error status, such
- * as a 429, or it was a retry aborted before it was sent. Any other failure, such as a reset
- * connection, a timeout, a stream that ended early or an abort mid-request, may have been
- * processed.
+ * as a 429, or refused it for lack of flex capacity, or it was a retry aborted before it was sent.
+ * Any other failure, such as a reset connection, a timeout, a stream that ended early or an abort
+ * mid-request, may have been processed.
  */
 export function failedWithoutSpending(error: unknown): boolean {
-  return answeredWithErrorStatus(error) || isRequestNotSent(error)
+  return answeredWithErrorStatus(error) || refusedForCapacity(error) || isRequestNotSent(error)
+}
+
+/**
+ * Whether OpenAI refused a flex request because it had no capacity. A streamed request gets this as
+ * an event of an HTTP 200 stream, so the error carries no status, only the code `flex_unavailable`.
+ * OpenAI's flex guide says it does not charge for it.
+ */
+function refusedForCapacity(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'flex_unavailable'
+  )
 }
 
 /**

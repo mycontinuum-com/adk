@@ -285,7 +285,9 @@ export class OpenAIAdapter implements ModelAdapter {
         if (emitted || signal?.aborted) throw error
         yield abandonedAttemptEnd({
           ctx,
-          error: budget.passed() ? new Error(FLEX_BUDGET_PASSED) : error,
+          error: budget.passed()
+            ? Object.assign(new Error(FLEX_BUDGET_PASSED), { code: 'flex_budget_passed' })
+            : error,
           durationMs: Date.now() - startedAt,
           serviceTier: 'flex',
         })

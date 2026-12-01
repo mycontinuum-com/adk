@@ -18,6 +18,7 @@ import type { AnyZodSchema } from '../types/zod'
 import { failedWithoutSpending } from '../core/retry'
 import { partitionTools, expandMCPTools, signalOutput, isOutputSignal } from '../core/tools'
 import { estimateTokens } from '../core/usage-log'
+import { providerErrorCode } from '../errors/types'
 import { getInnerModel } from '../providers/models'
 import { zodToToolSchema } from '../providers/zodToJsonSchema'
 import { createEventId } from '../session'
@@ -172,17 +173,30 @@ export function spentByFailedAttempt({
   serviceTier?: string
 }): ModelUsage | undefined {
   if (!failedWithoutSpending(error)) {
-    const sent =
-      typeof error === 'object' && error !== null ? Reflect.get(error, SENT_AT) : undefined
-    return cutOffUsage(start, serviceTier ?? sent)
+    return cutOffUsage(start, serviceTier ?? sentTierOf(error))
   }
   const model = start?.estimatedInput
+  const tier = serviceTier ?? sentTierOf(error)
   return {
     ...(model?.provider && { provider: model.provider }),
     ...(model?.modelName && { modelName: model.modelName }),
+    ...(tier && { serviceTier: tier }),
     inputTokens: 0,
     outputTokens: 0,
   }
+}
+
+/** The tier `sentAtTier` marked `error` with. */
+function sentTierOf(error: unknown): string | undefined {
+  return typeof error === 'object' && error !== null ? Reflect.get(error, SENT_AT) : undefined
+}
+
+/** The code that names why a request failed, never any of its message. */
+function errorCodeOf(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null) return undefined
+  const code = providerErrorCode('code' in error ? error.code : undefined)
+  if (code) return code
+  return 'status' in error && typeof error.status === 'number' ? `http_${error.status}` : undefined
 }
 
 /**
@@ -213,6 +227,7 @@ export function abandonedAttemptEnd({
     }),
     finishReason: 'error',
     error: error instanceof Error ? error.message : String(error),
+    errorCode: errorCodeOf(error),
   })
 }
 
@@ -224,6 +239,7 @@ export interface CreateEndEventOptions {
   usage?: ModelUsage
   finishReason?: ModelEndEvent['finishReason']
   error?: string
+  errorCode?: string
 }
 
 export function createEndEvent(options: CreateEndEventOptions): ModelEndEvent {
@@ -238,6 +254,7 @@ export function createEndEvent(options: CreateEndEventOptions): ModelEndEvent {
     usage: options.usage,
     finishReason: options.finishReason,
     error: options.error,
+    ...(options.errorCode && { errorCode: options.errorCode }),
   }
 }
 

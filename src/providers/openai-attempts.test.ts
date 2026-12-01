@@ -145,7 +145,8 @@ function agentOn(
 
 function written() {
   return lines.map(
-    ({ inputTokens, usageBasis, costUsd, costBasis, finishReason, serviceTier }) => ({
+    ({ inputTokens, usageBasis, costUsd, costBasis, finishReason, serviceTier, errorCode }) => ({
+      errorCode,
       inputTokens,
       serviceTier,
       usageBasis,
@@ -196,7 +197,7 @@ test(
     const result = await app.run(agent, { input: 'Hello' })
 
     expect(requests()).toBe(2)
-    expect(written()).toEqual([SPENT_NOTHING_LINE, ANSWERED_LINE])
+    expect(written()).toEqual([{ ...SPENT_NOTHING_LINE, errorCode: 'http_400' }, ANSWERED_LINE])
     expect(result.usage?.modelCalls).toBe(2)
   },
 )
@@ -211,7 +212,7 @@ test(
     const result = await app.run(agent, { input: 'Hello' })
 
     expect(requests()).toBe(2)
-    expect(written()).toEqual([SPENT_NOTHING_LINE, ANSWERED_LINE])
+    expect(written()).toEqual([{ ...SPENT_NOTHING_LINE, errorCode: 'http_404' }, ANSWERED_LINE])
     expect(result.usage?.modelCalls).toBe(2)
   },
 )
@@ -226,8 +227,46 @@ test(
     const result = await app.run(agent, { input: 'Hello' })
 
     expect(requests()).toBe(2)
-    expect(written()).toEqual([SPENT_NOTHING_LINE, ANSWERED_LINE])
+    expect(written()).toEqual([
+      { ...SPENT_NOTHING_LINE, serviceTier: 'flex', errorCode: 'http_400' },
+      ANSWERED_LINE,
+    ])
     expect(result.usage?.modelCalls).toBe(2)
+  },
+)
+
+/**
+ * OpenAI's answer to a streamed flex request it has no capacity for: HTTP 200, the stream opened,
+ * then an error event and a failed response, neither with usage.
+ */
+const flexUnavailable = (() => {
+  const error = {
+    type: 'resource_unavailable',
+    code: 'flex_unavailable',
+    message: 'Invented: flex is unavailable',
+  }
+  return stream([
+    created,
+    { type: 'error', error },
+    { type: 'response.failed', response: { id: 'r', status: 'failed', output: [], error } },
+  ])
+})()
+
+test(
+  'a flex request refused for lack of capacity on an open stream is sent again at the standard tier and writes a line that spent nothing',
+  { meta: { fixture: 'agent-kit.failed-attempt-line' } },
+  async () => {
+    const { url, requests } = await serve([flexUnavailable, answered])
+    const { app, agent } = agentOn(url, { serviceTier: 'flex' })
+
+    const result = await app.run(agent, { input: 'Hello' })
+
+    expect(requests()).toBe(2)
+    expect(written()).toEqual([
+      { ...SPENT_NOTHING_LINE, serviceTier: 'flex', errorCode: 'flex_unavailable' },
+      ANSWERED_LINE,
+    ])
+    expect(result.usage?.cost?.totalCost).toBeCloseTo(0.15, 10)
   },
 )
 
@@ -298,7 +337,10 @@ test(
     const result = await app.run(agent, { input: 'Hello' })
 
     expect(requests()).toBe(2)
-    expect(written()).toEqual([ESTIMATED_FLEX_LINE, ANSWERED_LINE])
+    expect(written()).toEqual([
+      { ...ESTIMATED_FLEX_LINE, errorCode: 'flex_budget_passed' },
+      ANSWERED_LINE,
+    ])
     expect(
       result.session.events.filter((e) => e.type === 'model_end' && e.error === FLEX_BUDGET_PASSED),
     ).toHaveLength(1)

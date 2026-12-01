@@ -202,6 +202,10 @@ describe('service tiers, regions, and services outside the model providers', () 
     expect(total(usage)).toBeCloseTo(0.07, 12)
     expect(total({ ...usage, serviceTier: 'priority' })).toBeCloseTo(0.14, 12)
     expect(total({ ...usage, serviceTier: 'flex' })).toBeCloseTo(0.035, 12)
+    // No tokens cost nothing, even at a tier the model has no rates for
+    const unused = { ...luna, inputTokens: 0, outputTokens: 0, serviceTier: 'unlisted' }
+    expect(total(unused)).toBe(0)
+    expect(total({ ...unused, inputTokens: 1 })).toBeUndefined()
   })
 
   it('prices a call at any tier the price list names by a rate suffix', fixture, () => {
