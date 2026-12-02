@@ -36,6 +36,7 @@ import { withStreamRetry } from '../core/retry'
 import { DecisionsUnavailableError, ModelResponseFailedError } from '../errors/types'
 import { createEventId, createCallId } from '../session'
 import { createStreamAccumulator, type RawDeltaEvent, type AccumulatedText } from './accumulator'
+import { payloadFreeLogger } from './openai-client-logger'
 import {
   type OpenAIEndpoint,
   getDefaultEndpoints,
@@ -239,6 +240,7 @@ export class OpenAIAdapter implements ModelAdapter {
       const base = endpoint.baseUrl!.replace(/\/$/, '')
       const deploymentUrl = `${base}/openai/deployments/${resolvedModel}`
       return new AzureOpenAI({
+        logger: payloadFreeLogger,
         endpoint: deploymentUrl,
         apiVersion: endpoint.apiVersion!,
         apiKey: endpoint.apiKey,
@@ -247,6 +249,7 @@ export class OpenAIAdapter implements ModelAdapter {
     }
 
     return new OpenAI({
+      logger: payloadFreeLogger,
       apiKey: endpoint.apiKey,
       baseURL: endpoint.baseUrl,
       ...(endpoint.dangerouslyAllowBrowser === true ? { dangerouslyAllowBrowser: true } : {}),

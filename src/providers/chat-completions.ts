@@ -1,6 +1,7 @@
 import OpenAI from 'openai'
 
 import { ChatCompletionsCore } from './chat-completions-core'
+import { payloadFreeLogger } from './openai-client-logger'
 
 export interface ChatCompletionsAdapterOptions {
   baseURL: string
@@ -28,6 +29,7 @@ export class ChatCompletionsAdapter extends ChatCompletionsCore {
       endpoint: baseURL,
       label: 'Chat Completions',
       client: new OpenAI({
+        logger: payloadFreeLogger,
         apiKey: options.apiKey ?? '',
         organization: null,
         project: null,

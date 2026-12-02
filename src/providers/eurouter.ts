@@ -4,6 +4,7 @@ import { z } from 'zod'
 import type { EurouterRouting } from '../types/runnables'
 
 import { ChatCompletionsCore } from './chat-completions-core'
+import { payloadFreeLogger } from './openai-client-logger'
 
 export interface EurouterAdapterOptions {
   apiKey?: string
@@ -29,6 +30,7 @@ export class EurouterAdapter extends ChatCompletionsCore {
       provider: 'eurouter',
       label: 'EUrouter',
       client: new OpenAI({
+        logger: payloadFreeLogger,
         apiKey,
         baseURL: 'https://api.eurouter.ai/api/v1',
         maxRetries: 0,
