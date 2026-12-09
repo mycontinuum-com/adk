@@ -1,0 +1,9 @@
+vendor: 'livekit'
+name: 'LiveKit'
+owner: 'Unassigned'
+docs: 'https://docs.livekit.io/'
+reviewed: null
+clients:
+  - 'packages/agents/adk/src/voice/recording.ts'
+  - 'packages/agents/adk/src/voice/live-handler.ts'
+affordances: []

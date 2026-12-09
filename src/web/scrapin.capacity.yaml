@@ -1,0 +1,8 @@
+vendor: 'scrapin'
+name: 'Scrapin'
+owner: 'Unassigned'
+docs: 'https://scrapin.io/'
+reviewed: null
+clients:
+  - 'packages/agents/adk/src/web/scrapin.ts'
+affordances: []

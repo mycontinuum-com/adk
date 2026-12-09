@@ -1,0 +1,8 @@
+vendor: 'serper'
+name: 'Serper'
+owner: 'Unassigned'
+docs: 'https://serper.dev/'
+reviewed: null
+clients:
+  - 'packages/agents/adk/src/web/serper.ts'
+affordances: []

@@ -5,6 +5,7 @@ docs: https://dashboard.voyageai.com/organization/rate-limits
 reviewed: '2026-11-30'
 clients:
   - packages/agents/adk/src/memory/providers/voyage.ts
+  - packages/clinical/clinical-coding/src/research-embedding.ts
   - packages/clinical/clinical-intelligence-runtime/src/distillation/voyage.ts
 affordances:
   - id: embeddings-9m-10k

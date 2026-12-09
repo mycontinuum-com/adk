@@ -1,0 +1,8 @@
+vendor: 'eurouter'
+name: 'EuRouter'
+owner: 'Unassigned'
+docs: 'https://eurouter.ai/'
+reviewed: null
+clients:
+  - 'packages/agents/adk/src/providers/eurouter.ts'
+affordances: []
