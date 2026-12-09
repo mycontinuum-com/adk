@@ -1,0 +1,557 @@
+vendor: voyage
+name: Voyage AI and SageMaker Voyage-3
+owner: Unassigned
+docs: https://dashboard.voyageai.com/organization/rate-limits
+reviewed: '2026-11-30'
+clients:
+  - packages/agents/adk/src/memory/providers/voyage.ts
+  - packages/clinical/clinical-intelligence-runtime/src/distillation/voyage.ts
+affordances:
+  - id: embeddings-9m-10k
+    name: Embedding models with 9M tokens and 10K requests per minute
+    operation: POST /v1/embeddings
+    source: claimed
+    link: https://dashboard.voyageai.com/organization/rate-limits
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: embeddings-9m-10k
+          limit: requests-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-large, voyage-code-3, voyage-multilingual-2, voyage-law-2, voyage-01, voyage-lite-01, voyage-code-2, voyage-large-2, voyage-large-2-instruct, voyage-lite-02-instruct, voyage-2, voyage-finance-2, voyage-lite-01-instruct, voyage-context-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+      - limit:
+          affordance: embeddings-9m-10k
+          limit: tokens-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-large, voyage-code-3, voyage-multilingual-2, voyage-law-2, voyage-01, voyage-lite-01, voyage-code-2, voyage-large-2, voyage-large-2-instruct, voyage-lite-02-instruct, voyage-2, voyage-finance-2, voyage-lite-01-instruct, voyage-context-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+    limits:
+      - id: requests-per-minute
+        counts: requests
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-large, voyage-code-3, voyage-multilingual-2, voyage-law-2, voyage-01, voyage-lite-01, voyage-code-2, voyage-large-2, voyage-large-2-instruct, voyage-lite-02-instruct, voyage-2, voyage-finance-2, voyage-lite-01-instruct, voyage-context-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 10000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+      - id: tokens-per-minute
+        counts: tokens
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-large, voyage-code-3, voyage-multilingual-2, voyage-law-2, voyage-01, voyage-lite-01, voyage-code-2, voyage-large-2, voyage-large-2-instruct, voyage-lite-02-instruct, voyage-2, voyage-finance-2, voyage-lite-01-instruct, voyage-context-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 9000000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+  - id: embeddings-24m-10k
+    name: Embedding models with 24M tokens and 10K requests per minute
+    operation: POST /v1/embeddings
+    source: claimed
+    link: https://dashboard.voyageai.com/organization/rate-limits
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: embeddings-24m-10k
+          limit: requests-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3, voyage-3.5, voyage-4, voyage-code-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+      - limit:
+          affordance: embeddings-24m-10k
+          limit: tokens-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3, voyage-3.5, voyage-4, voyage-code-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+    limits:
+      - id: requests-per-minute
+        counts: requests
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3, voyage-3.5, voyage-4, voyage-code-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 10000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+      - id: tokens-per-minute
+        counts: tokens
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3, voyage-3.5, voyage-4, voyage-code-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 24000000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+  - id: standard-reranking
+    name: Rerank models with 6M tokens and 6K requests per minute
+    operation: POST /v1/rerank
+    source: claimed
+    link: https://dashboard.voyageai.com/organization/rate-limits
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: standard-reranking
+          limit: requests-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-1, rerank-2, rerank-2.5, rerank-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+      - limit:
+          affordance: standard-reranking
+          limit: tokens-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-1, rerank-2, rerank-2.5, rerank-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+    limits:
+      - id: requests-per-minute
+        counts: requests
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-1, rerank-2, rerank-2.5, rerank-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 6000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+      - id: tokens-per-minute
+        counts: tokens
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-1, rerank-2, rerank-2.5, rerank-3. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 6000000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+  - id: multimodal-6m-6k
+    name: Multimodal models with 6M tokens and 6K requests per minute
+    operation: POST /v1/multimodalembeddings
+    source: claimed
+    link: https://dashboard.voyageai.com/organization/rate-limits
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: multimodal-6m-6k
+          limit: requests-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-multimodal-3, voyage-multimodal-3.5. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+      - limit:
+          affordance: multimodal-6m-6k
+          limit: tokens-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-multimodal-3, voyage-multimodal-3.5. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+    limits:
+      - id: requests-per-minute
+        counts: requests
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-multimodal-3, voyage-multimodal-3.5. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 6000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+      - id: tokens-per-minute
+        counts: tokens
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-multimodal-3, voyage-multimodal-3.5. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 6000000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+  - id: rerank-lite-12m-10k
+    name: Lite rerank models with 12M tokens and 10K requests per minute
+    operation: POST /v1/rerank
+    source: claimed
+    link: https://dashboard.voyageai.com/organization/rate-limits
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: rerank-lite-12m-10k
+          limit: requests-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-2-lite, rerank-lite-1, rerank-2.5-lite, rerank-3-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown. L064, rerank-2-lite, read 2026-11-23, applied limit 10,000 requests/min from https://dashboard.voyageai.com/organization/rate-limits; estimated use about 8,400 requests/min and measured floor 5,584 requests/min. The estimate and floor do not establish a peak or peak day. The earlier reading may not represent all models in this dashboard group. November daily charts through 2026-11-30, read 2026-11-30, approximately 43.4M rerank-2-lite requests during the month; busiest day 2026-11-16 about 3.9M requests. These approximate monthly and daily totals are not per-minute peaks.
+          as_of: '2026-11-30'
+      - limit:
+          affordance: rerank-lite-12m-10k
+          limit: tokens-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-2-lite, rerank-lite-1, rerank-2.5-lite, rerank-3-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown. L065, rerank-2-lite, read 2026-11-23, applied limit 12,000,000 tokens/min from https://dashboard.voyageai.com/organization/rate-limits; estimated peak about 9.3M tokens/min, normal weekday about 6.6M tokens/min and measured floor about 6.2M tokens/min. The estimates and floor do not establish a measured peak or peak day. The earlier reading may not represent all models in this dashboard group. November daily charts through 2026-11-30, read 2026-11-30, approximately 39.8bn rerank-2-lite tokens during the month; busiest day 2026-11-16 about 3.65bn tokens. These approximate monthly and daily totals are not per-minute peaks.
+          as_of: '2026-11-30'
+    limits:
+      - id: requests-per-minute
+        counts: requests
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-2-lite, rerank-lite-1, rerank-2.5-lite, rerank-3-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown. Will Croft owns rerank-2-lite. The action threshold and team owner are unknown.
+        claimed:
+          value: 10000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+      - id: tokens-per-minute
+        counts: tokens
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models rerank-2-lite, rerank-lite-1, rerank-2.5-lite, rerank-3-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown. Will Croft owns rerank-2-lite. The action threshold and team owner are unknown.
+        claimed:
+          value: 12000000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+  - id: embeddings-lite-48m-10k
+    name: Lite embedding models with 48M tokens and 10K requests per minute
+    operation: POST /v1/embeddings
+    source: claimed
+    link: https://dashboard.voyageai.com/organization/rate-limits
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: embeddings-lite-48m-10k
+          limit: requests-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-lite, voyage-3.5-lite, voyage-4-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+      - limit:
+          affordance: embeddings-lite-48m-10k
+          limit: tokens-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-lite, voyage-3.5-lite, voyage-4-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown.
+          as_of: '2026-11-30'
+    limits:
+      - id: requests-per-minute
+        counts: requests
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-lite, voyage-3.5-lite, voyage-4-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 10000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+      - id: tokens-per-minute
+        counts: tokens
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-3-lite, voyage-3.5-lite, voyage-4-lite. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 48000000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+  - id: embeddings-9m-6k
+    name: Embedding models with 9M tokens and 6K requests per minute
+    operation: POST /v1/embeddings
+    source: claimed
+    link: https://dashboard.voyageai.com/organization/rate-limits
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: embeddings-9m-6k
+          limit: requests-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-4-large, voyage-context-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown. November daily charts through 2026-11-30, read 2026-11-30, approximately 2.33M voyage-4-large requests during the month; busiest day 2026-11-16 about 150,000 requests. These approximate monthly and daily totals are not per-minute peaks.
+          as_of: '2026-11-30'
+      - limit:
+          affordance: embeddings-9m-6k
+          limit: tokens-per-minute
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-4-large, voyage-context-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: unknown
+          reason: The quota-wide one-minute measured peak and exact peak day are unknown for these models. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry; organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits, quota pooling and sharing between prod and preprod are unknown. November daily charts through 2026-11-30, read 2026-11-30, approximately 1.53bn voyage-4-large tokens during the month; busiest day 2026-11-16 about 100M tokens. These approximate monthly and daily totals are not per-minute peaks.
+          as_of: '2026-11-30'
+    limits:
+      - id: requests-per-minute
+        counts: requests
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-4-large, voyage-context-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 6000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+      - id: tokens-per-minute
+        counts: tokens
+        window: 1m
+        scope: account
+        scope_detail: Voyage AI organisation, usage tier 3, models voyage-4-large, voyage-context-4. Each listed model has the displayed ceiling. Whether these models pool a quota is unknown.
+        kind: variable
+        moves_it: Organisation usage tier or a quota change. Project-level limits may impose a lower ceiling.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: Organisation limits read 2026-11-30 from https://dashboard.voyageai.com/organization/rate-limits. Project-level limits are unknown. Prod/preprod sharing and quota pooling between listed models are unknown.
+        claimed:
+          value: 9000000
+          link: https://dashboard.voyageai.com/organization/rate-limits
+          read_on: '2026-11-30'
+  - id: sagemaker-voyage-3
+    name: Serve Voyage-3 embeddings on SageMaker
+    operation: SageMaker Runtime InvokeEndpoint
+    source: claimed
+    link: https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry
+    watch_percent: 50
+    freshness:
+      max_age_days: 30
+    usage:
+      - limit:
+          affordance: sagemaker-voyage-3
+          limit: ml-g6-xlarge-instances
+        scope_detail: SageMaker Voyage-3 endpoint, ml.g6.xlarge instances. The AWS account, region and quota sharing with other endpoints are unknown.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-11-30'
+        observed:
+          kind: recorded
+          peak: 4
+          peak_on: '2026-11-30'
+          read_on: '2026-11-30'
+          window: none
+          reporting_period: Single endpoint count on Monday 2026-11-30
+          reason: L032, read 2026-11-30, SageMaker Voyage-3 endpoint used 4 of 4 ml.g6.xlarge instances on Monday 2026-11-30. Applied quota 4 from AWS Service Quotas L-D470D954. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry. The endpoint count does not establish the total use of the account/region quota or its full reporting period.
+          link: https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry
+      - limit:
+          affordance: sagemaker-voyage-3
+          limit: gpu-per-instance
+        scope_detail: GPU utilization percentage per instance on the SageMaker Voyage-3 endpoint. Throughput per instance is unpublished.
+        expected:
+          kind: unknown
+          reason: Demand projection is unknown.
+          as_of: '2026-12-01'
+        observed:
+          kind: unknown
+          reason: L067, CloudWatch reporting period 2026-11-30 through 2026-12-01, normal peak GPU use 52.7% per instance. Normal peak is the median of only two weekday peaks. Source https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry. This statistic does not establish a measured maximum or an exact peak day; throughput per instance was not published.
+          as_of: '2026-12-01'
+    limits:
+      - id: ml-g6-xlarge-instances
+        counts: ml.g6.xlarge instances
+        window: none
+        scope: other
+        scope_detail: SageMaker Voyage-3 endpoint, ml.g6.xlarge instances. The AWS account, region and quota sharing with other endpoints are unknown.
+        kind: variable
+        moves_it: An applied AWS Service Quotas increase.
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: L032. AWS Service Quotas L-D470D954, reading 2026-11-30. The quota account, region and endpoint sharing are unknown. Owner unknown.
+        claimed:
+          value: 4
+          link: https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry
+          read_on: '2026-11-30'
+      - id: gpu-per-instance
+        counts: GPU utilization percent
+        window: none
+        scope: other
+        scope_detail: GPU utilization percentage per instance on the SageMaker Voyage-3 endpoint. Throughput per instance is unpublished.
+        kind: static
+        environments:
+          sharing: unknown
+          covers:
+            - prod
+            - preprod
+        note: L067. Physical 100% ceiling. CloudWatch reading covers 2026-11-30 through 2026-12-01; read_on is the interval end, not a new reading. Throughput per instance is not published. Owner unknown.
+        claimed:
+          value: 100
+          link: https://linear.app/animahealth/issue/NL-2284/opensearch-qdrant-and-voyage-figures-are-not-in-the-capacity-registry
+          read_on: '2026-12-01'
