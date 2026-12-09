@@ -31,6 +31,12 @@ Migration section:
   // Before / // After code block only when the prose alone is ambiguous.
 -->
 
+## [Unreleased]
+
+### Changed
+
+- Published package — ships only `dist` JavaScript, `.d.ts` and JavaScript source maps (which embed the TypeScript source); `src/`, declaration maps and type-test declarations are no longer published.
+
 ## [0.6.16] - 2026-12-09
 
 ### Changed

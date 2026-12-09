@@ -1,9 +1,0 @@
-vendor: 'openai'
-name: 'OpenAI'
-owner: 'Unassigned'
-docs: 'https://platform.openai.com/docs'
-reviewed: null
-clients:
-  - 'packages/agents/adk/src/providers/openai.ts'
-  - 'packages/agents/adk/src/providers/chat-completions.ts'
-affordances: []

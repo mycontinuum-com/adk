@@ -40,6 +40,22 @@ for (const target of Object.values(pkg.exports)) {
   }
 }
 
+// Only built code, its types and its source maps are published; anything else in the tarball is
+// a file that slipped into `dist` or past `files`.
+const ROOT_FILES = new Set(['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md'])
+const PUBLISHABLE_DIST_FILE = /^dist\/.+(\.m?js(\.map)?|\.d\.ts)$/
+const unexpected = [...packedPaths].filter(
+  (file) =>
+    !ROOT_FILES.has(file) && !(PUBLISHABLE_DIST_FILE.test(file) && !file.includes('.test-d.')),
+)
+if (unexpected.length > 0) {
+  console.error('npm pack would publish files outside built JavaScript, types and source maps:')
+  for (const file of unexpected) {
+    console.error(`- ${file}`)
+  }
+  process.exit(1)
+}
+
 if (missing.length > 0) {
   console.error('Missing export targets from npm pack:')
   for (const file of missing) {

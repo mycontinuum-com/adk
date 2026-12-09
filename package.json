@@ -20,8 +20,8 @@
   },
   "files": [
     "dist",
-    "src",
-    "!src/node_modules",
+    "!dist/**/*.d.ts.map",
+    "!dist/**/*.test-d.*",
     "CHANGELOG.md"
   ],
   "main": "dist/index.js",
