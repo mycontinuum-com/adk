@@ -40,6 +40,7 @@ import { seedState } from '../session/seedState'
 import { applySchemaDefaults } from '../types/schema'
 import { createThinkingSound, preloadAudioFrames } from './background-audio'
 import { createGPTLiveTranscript } from './gpt-live-transcript'
+import { hangUpLiveKitCaller } from './hang-up'
 import { createInactivityTimer } from './inactivity'
 import { LiveActivity } from './live-activity'
 import { liveHistory, completedBackendWork } from './live-history'
@@ -216,6 +217,9 @@ async function persist<V>(operation: () => Promise<V>): Promise<V> {
   }
 }
 
+/** The longest close waits for the caller's hang-up before writing the call's records. */
+const HANG_UP_WAIT_MS = 2_000
+
 async function settlesWithin(work: Promise<unknown>, ms: number): Promise<boolean> {
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
@@ -327,6 +331,8 @@ class LiveCall<S extends StateSchema, T> {
   private ledgerClosed = false
   private endRequested = false
   private endReason = 'disconnected'
+  /** Set by `end({ lineMoved: true })`: the caller's line went elsewhere, so close leaves it be. */
+  private lineMoved = false
   private participantIdentity: string | undefined
   private context: LiveVoiceContext<S> | undefined
   private recorder: GPTLiveTranscript | undefined
@@ -781,8 +787,8 @@ class LiveCall<S extends StateSchema, T> {
       get turnCount() {
         return activity.callerTurns
       },
-      end: () => {
-        if (usable()) this.requestEnd()
+      end: (options) => {
+        if (usable()) this.requestEnd('agent-ended', options?.lineMoved === true)
       },
       untilQuiet: () => this.uninterrupted ?? Promise.resolve(),
       reconnect: () => {
@@ -1373,10 +1379,11 @@ class LiveCall<S extends StateSchema, T> {
     if (!this.ledgerClosed) await this.commit(session)
   }
 
-  private requestEnd(reason = 'agent-ended'): void {
+  private requestEnd(reason = 'agent-ended', lineMoved = false): void {
     if (this.endRequested) return
     this.endRequested = true
     this.endReason = reason
+    this.lineMoved = lineMoved
     this.stop()
     this.closeInBackground()
   }
@@ -1452,6 +1459,8 @@ class LiveCall<S extends StateSchema, T> {
       await this.voiceSession.close()
     } finally {
       this.meter.stop()
+      // The job lives on until close() returns, so the closing work runs after the caller has gone.
+      await this.hangUp()
       this.recordSession()
       // The thinking sound is best effort, so a player that fails to close does not hold up close.
       await this.thinkingPlayer?.close().catch(() => {})
@@ -1477,6 +1486,20 @@ class LiveCall<S extends StateSchema, T> {
         }
       }
     }
+  }
+
+  private async hangUp(): Promise<void> {
+    if (!this.endRequested || this.lineMoved) return
+    const hangingUp = hangUpLiveKitCaller({
+      config: this.runtime.config.callTermination,
+      deps: this.runtime.deps,
+      room: this.job.room,
+      participantIdentity: this.participantIdentity,
+      onVoiceEvent: () => this.log({ callId: this.context?.callId }, 'Live call hang-up failed'),
+    })
+    // A LiveKit that does not answer must not hold back the call's records.
+    if (!(await settlesWithin(hangingUp, HANG_UP_WAIT_MS)))
+      this.log({ callId: this.context?.callId }, 'Live call hang-up did not settle')
   }
 
   /** Writes the call's GPT Live session line once its meter stops, however the call ended. */

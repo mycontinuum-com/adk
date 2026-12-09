@@ -31,6 +31,16 @@ Migration section:
   // Before / // After code block only when the prose alone is ambiguous.
 -->
 
+## [Unreleased]
+
+### Changed
+
+- Live voice handler — an agent-ended call hangs up the caller (removes their participant) as soon as its voice session closes, before the closing work and `onExit`; the room is still deleted after `onExit`. The caller no longer waits in silence after the goodbye while the app writes its records.
+
+### Added
+
+- `LiveVoiceControls.end({ lineMoved })` — `lineMoved: true` says the caller's line was already moved elsewhere, as by a transfer, so it is not hung up.
+
 ## [0.6.15] - 2026-11-18
 
 ### Added

@@ -19,9 +19,12 @@ interface LiveCommentaryOptions {
 export interface LiveVoiceControls {
   /**
    * Request call termination. The call closes once every line given with `allowInterruptions:
-   * false` has been said, within `playoutTimeoutMs`, so a goodbye is not cut off.
+   * false` has been said, within `playoutTimeoutMs`, so a goodbye is not cut off. The caller is
+   * then hung up at once, before the closing work and `onExit`, which finish after they have left.
+   * `lineMoved: true` says the caller's line was already moved elsewhere, as by a transfer: it is
+   * not hung up, and only the room is terminated, after `onExit`.
    */
-  end(): void
+  end(options?: { lineMoved?: boolean }): void
   appendThinking(text: string): void
   appendCommentary(text: string, options?: LiveCommentaryOptions): void
   appendInstructions(text: string): void

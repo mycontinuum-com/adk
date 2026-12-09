@@ -303,7 +303,12 @@ async function fixture(
   const result = vi.fn<(ctx: LiveVoiceResultContext) => void>()
   const exited = vi.fn<(ctx: LiveVoiceExitContext) => void>()
   const entered: LiveVoiceContext[] = []
-  const deleteRoom = vi.fn<(room: string) => Promise<void>>(async () => {})
+  const deleteRoom = vi.fn<(room: string) => Promise<void>>(async () => {
+    order.push('delete-room')
+  })
+  const removeParticipant = vi.fn<(room: string, identity: string) => Promise<void>>(async () => {
+    order.push('hang-up')
+  })
   const logError = vi.fn<(data: unknown, message: string) => void>()
   const logWarn = vi.fn<(data: unknown, message: string) => void>()
   const setup = vi.fn<() => Promise<{ sessionId: string; state: { answer: string } }>>(
@@ -338,6 +343,7 @@ async function fixture(
     livekitServer: () => ({
       RoomServiceClient: class {
         deleteRoom = deleteRoom
+        removeParticipant = removeParticipant
       },
       EgressClient: class {
         async startRoomCompositeEgress(
@@ -493,6 +499,7 @@ async function fixture(
     previousAnswers,
     toolStateBefore,
     deleteRoom,
+    removeParticipant,
     setup,
     entered,
     error,
@@ -1164,6 +1171,69 @@ test('explicit end is idempotent while natural session close drains without dele
   expect(transcriptClose).toHaveBeenCalledTimes(1)
   expect(natural.exited).toHaveBeenCalledTimes(1)
   expect(natural.deleteRoom).not.toHaveBeenCalled()
+  expect(natural.removeParticipant).not.toHaveBeenCalled()
+})
+
+test('an agent-ended call hangs up the caller before onExit, and deletes the room after it', async () => {
+  const exiting = gate()
+  const f = await fixture({
+    extraHooks: [
+      {
+        async onExit() {
+          f.order.push('exit')
+          await exiting.promise
+        },
+      },
+    ],
+  })
+  await f.call()
+  f.entered[0]!.voice.end()
+  await vi.waitFor(() => expect(f.order).toContain('exit'))
+  expect(f.removeParticipant).toHaveBeenCalledWith('room-1', 'synthetic-caller')
+  expect(f.deleteRoom).not.toHaveBeenCalled()
+  exiting.release()
+  await vi.waitFor(() => expect(f.deleteRoom).toHaveBeenCalledTimes(1))
+  const closing = f.order.filter((step) => ['hang-up', 'exit', 'delete-room'].includes(step))
+  expect(closing).toEqual(['hang-up', 'exit', 'delete-room'])
+})
+
+test('onExit waits for the caller to be hung up', async () => {
+  const removal = gate()
+  const f = await fixture()
+  await f.call()
+  f.removeParticipant.mockImplementationOnce(async () => {
+    await removal.promise
+    f.order.push('hang-up')
+  })
+  f.entered[0]!.voice.end()
+  await vi.waitFor(() => expect(f.removeParticipant).toHaveBeenCalledTimes(1))
+  await sleep(50)
+  expect(f.exited).not.toHaveBeenCalled()
+  removal.release()
+  await vi.waitFor(() => expect(f.exited).toHaveBeenCalledTimes(1))
+  expect(f.order.indexOf('hang-up')).toBeLessThan(f.order.indexOf('delete-room'))
+})
+
+test('a call whose line was moved is not hung up, and its room is deleted after onExit', async () => {
+  const f = await fixture()
+  await f.call()
+  f.entered[0]!.voice.end({ lineMoved: true })
+  await vi.waitFor(() => expect(f.deleteRoom).toHaveBeenCalledTimes(1))
+  expect(f.exited).toHaveBeenCalledTimes(1)
+  expect(f.removeParticipant).not.toHaveBeenCalled()
+})
+
+test('a failed hang-up is logged and the call still closes', async () => {
+  const f = await fixture()
+  await f.call()
+  f.removeParticipant.mockRejectedValueOnce(new Error('LiveKit unavailable'))
+  f.entered[0]!.voice.end()
+  await vi.waitFor(() => expect(f.deleteRoom).toHaveBeenCalledTimes(1))
+  expect(f.exited).toHaveBeenCalledTimes(1)
+  expect(f.logError).toHaveBeenCalledWith(
+    { callId: f.entered[0]!.callId },
+    'Live call hang-up failed',
+  )
 })
 
 /** The commentary lines GPT Live has been given with `text`. */
