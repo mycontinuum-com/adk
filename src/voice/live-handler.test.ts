@@ -153,12 +153,8 @@ async function fixture(
     decisions: { urgent: { type: 'predicate', probability: 0.02 } },
   })
   adapter.reportUsage = Boolean(options.backendUsage)
-  const app = adk({
-    name: 'live-test',
-    store,
-    adapters: { openai: adapter },
-    schema: { session: { answer: z.string().default('') } },
-  })
+  const schema = { session: { answer: z.string().default('') } }
+  const app = adk({ name: 'live-test', store, adapters: { openai: adapter }, schema })
   cleanup.push(() => app.close())
   const started: string[] = []
   const finished: string[] = []
@@ -385,7 +381,8 @@ async function fixture(
       BackgroundVoiceCancellation: () => ({ moduleId: 'general-filter', options: {} }),
     }),
   } as unknown as NonNullable<Parameters<typeof createLiveVoiceHandler>[2]>
-  const handler = createLiveVoiceHandler(
+  // Named, because TypeScript 7 also infers the schema from the fixture's hooks, typed for any app.
+  const handler = createLiveVoiceHandler<typeof schema, unknown>(
     {
       agent: app.agent({
         name: 'voice',

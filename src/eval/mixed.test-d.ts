@@ -1,7 +1,7 @@
 import { expectTypeOf } from 'vitest'
 import { z } from 'zod'
 
-import type { EvalResult, MixedEvalResult } from './types'
+import type { EvalCaseResult, EvalResult, MixedEvalResult } from './types'
 
 import { adk } from '../api/app'
 import { openai } from '../providers/models'
@@ -32,17 +32,13 @@ void app.evaluate(cases, {
   ],
 })
 
+// Each rejected call stays on one line: TypeScript 6 reports a failed overload on the call's line and
+// TypeScript 7 on the argument's, so only one line puts both under the expect-error.
 // @ts-expect-error Voice room configuration belongs in voice, not at the shared suite level.
-void app.evaluate(cases, {
-  room: { url: 'ws://unused' },
-})
+void app.evaluate(cases, { room: { url: 'ws://unused' } })
 
 // @ts-expect-error A mixed callback cannot assume every result has text-only events.
-void app.evaluate(cases, {
-  onCase: (result: import('./types').EvalCaseResult<typeof schema>) => {
-    void result.events
-  },
-})
+void app.evaluate(cases, { onCase: (result: EvalCaseResult<typeof schema>) => void result.events })
 
 const backend = app.agent({
   name: 'backend',
